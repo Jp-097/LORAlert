@@ -1,18 +1,19 @@
-//setup auth username//
-
 #include "setup/SetupWizard.h"
+#include "core/Protocol.h"
+#include <Preferences.h>
 
-static Preferences prefs;
-
-bool SetupWizard::isConfigured() {
-    prefs.begin("cfg", true);
-    bool ok = prefs.isKey("name");
+std::string SetupWizard::name() {
+    Preferences prefs;
+    if (!prefs.begin("cfg", true)) return {};
+    std::string value=prefs.getString("name","").c_str();
     prefs.end();
-    return ok;
+    return Protocol::field(value,24) ? value : "";
 }
 
-void SetupWizard::saveName(const char* name) {
-    prefs.begin("cfg", false);
-    prefs.putString("name", name);
+bool SetupWizard::saveName(const std::string &name) {
+    Preferences prefs;
+    if (!Protocol::field(name,24) || !prefs.begin("cfg",false)) return false;
+    size_t bytes=prefs.putString("name",name.c_str());
     prefs.end();
+    return bytes==name.size();
 }
